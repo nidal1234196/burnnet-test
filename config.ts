@@ -1,3 +1,3 @@
 const fireWork_KEY = process.env.FIREWORK_API
-
-export {fireWork_KEY}
+const server = 'http://localhost:3000'
+export {fireWork_KEY, server}
