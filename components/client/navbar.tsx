@@ -38,11 +38,13 @@ export default function Navbar() {
         <nav className="w-full fixed top-0 left-0 z-50 border-b border-zinc-200 bg-white/70 backdrop-blur-md shadow-sm px-40 flex items-center justify-between">
             <div className="flex items-center justify-center px-6 py-4 gap-9">
                 {/* Logo */}
+                <a href="/">
                 <img
                     src="/images/assets/logo.png"
                     alt="Logo"
                     className="h-8 w-auto object-contain"
                 />
+                </a>
 
                 {/* Navigation Links */}
                 <div className="flex items-center gap-8 relative">
