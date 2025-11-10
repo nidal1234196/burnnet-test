@@ -1,68 +1,94 @@
-"use client"
+"use client";
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import Image from "next/image";
-
+import { server } from "@/config";
+import GeneratedImageDisplay from "@/components/client/GeneratedImageDisplay";
 
 export default function Demo() {
-    // simple interactive state for the How It Works demo
     const [selectedFrame, setSelectedFrame] = useState<string | null>(null);
-    const [selectedStyles, setSelectedStyles] = useState<string[]>([]);
+    const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+    const [detailLevel, setDetailLevel] = useState<number>(5);
+    const [symmetry, setSymmetry] = useState<string>("none");
     const [files, setFiles] = useState<File[]>([]);
     const [previews, setPreviews] = useState<string[]>([]);
     const [instructions, setInstructions] = useState("");
+    const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
 
     useEffect(() => {
-        // generate preview URLs when files change
         const urls = files.map((f) => URL.createObjectURL(f));
         setPreviews(urls);
-
-        // revoke on cleanup
         return () => urls.forEach((u) => URL.revokeObjectURL(u));
     }, [files]);
-
-    const toggleStyle = (style: string) => {
-        setSelectedStyles((prev) =>
-            prev.includes(style) ? prev.filter((s) => s !== style) : [...prev, style]
-        );
-    };
 
     const onFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selected = e.target.files;
         if (!selected) return;
-        setFiles(Array.from(selected).slice(0, 6)); // limit previews to 6
+        setFiles(Array.from(selected).slice(0, 6));
     };
 
-    const handleGenerate = () => {
-        // Mock action — replace with API call to your AI generation endpoint
-        console.log({
-            selectedFrame,
-            selectedStyles,
-            files,
-            instructions,
-        });
-        alert("Generate request prepared — connect this to your API.");
-    };
+
+
 
     const frameOptions = [
         { id: "frame-1", label: "Classic", src: "/images/frames/frame1.png" },
         { id: "frame-2", label: "Modern", src: "/images/frames/frame2.png" },
         { id: "frame-3", label: "Minimal", src: "/images/frames/frame3.png" },
+        { id: "frame-4", label: "Minimal", src: "/images/frames/frame4.png" },
+        { id: "frame-5", label: "Minimal", src: "/images/frames/frame5.png" },
     ];
 
-    const styleOptions = [
-        "Minimalist",
+    const themeOptions = [
+        "Nature",
         "Futuristic",
-        "Retro",
-        "High-Contrast",
-        "Muted",
-        "Illustrative",
+        "Minimalist",
+        "Fantasy",
+        "Abstract",
+        "Metallic",
     ];
+
+    const symmetryOptions = [
+        { id: "none", label: "None" },
+        { id: "partial", label: "Partial" },
+        { id: "full", label: "Full" },
+    ];
+
+    const handleGenerate = async () => {
+        const formData = new FormData();
+
+        const getFrame = frameOptions.find((i) => i.id === selectedFrame);
+
+        formData.append("frame", getFrame?.src || "");
+        formData.append("theme", selectedTheme || "");
+        formData.append("detailLevel", String(detailLevel));
+        formData.append("symmetry", symmetry || "");
+        formData.append("instructions", instructions || "");
+
+        // Append files (assuming files is an array of File objects)
+        files.forEach((file, index) => {
+            formData.append("files", file); // name "files" can repeat for multiple files
+        });
+
+        const res = await fetch(`${server}/api/generate`, {
+            method: "POST",
+            body: formData,
+            cache: "no-store",
+        });
+
+        if (res.ok) {
+            const result = await res.json();
+            setGeneratedImageUrl(result.path)
+            console.log("✅ Uploaded successfully!");
+        } else {
+            console.error("❌ Upload failed!");
+        }
+    };
 
     return (
         <section className="w-full py-20 px-6 md:px-20 bg-gray-50">
             <div className="max-w-6xl mx-auto">
+                {/* Header */}
                 <div className="text-center mb-10">
                     <motion.h3
                         initial={{ opacity: 0, y: 30 }}
@@ -80,43 +106,10 @@ export default function Demo() {
                         viewport={{ once: true }}
                         className="text-gray-600 max-w-2xl mx-auto mt-2"
                     >
-                        A simple four-step process — pick a frame, choose styles, upload
-                        references, and describe your vision. Our AI handles the rest.
+                        A simple four-step process — choose a plate, choose a theme, choose level of
+                        detail, choose symmetry, upload references, and describe your vision. Our AI
+                        handles the rest.
                     </motion.p>
-                </div>
-
-                {/* Steps */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
-                    {[
-                        {
-                            title: "1. Select a Design Frame",
-                            desc: "Choose a base layout or frame that matches the structure you want (classic, modern, minimal).",
-                        },
-                        {
-                            title: "2. Pick Design Styles",
-                            desc: "Select one or more visual styles — Minimalist, Futuristic, Retro, etc. — to guide the look.",
-                        },
-                        {
-                            title: "3. Upload Reference Images",
-                            desc: "Provide photos, sketches, or inspiration images so the AI understands your visual direction.",
-                        },
-                        {
-                            title: "4. Describe the Details",
-                            desc: "Give clear instructions: colors, textures, mood, materials, focal points, and any constraints.",
-                        },
-                    ].map((s, idx) => (
-                        <motion.div
-                            key={idx}
-                            initial={{ opacity: 0, y: 25 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.45, delay: idx * 0.08 }}
-                            viewport={{ once: true }}
-                            className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100"
-                        >
-                            <div className="text-gray-800 font-semibold mb-2">{s.title}</div>
-                            <div className="text-sm text-gray-600">{s.desc}</div>
-                        </motion.div>
-                    ))}
                 </div>
 
                 {/* Interactive Demo Panel */}
@@ -128,14 +121,14 @@ export default function Demo() {
                     className="bg-white rounded-2xl p-6 md:p-8 shadow-md border border-gray-100"
                 >
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {/* Left: Selection controls */}
+                        {/* Left controls */}
                         <div className="space-y-6">
+                            {/* Frame */}
                             <div>
                                 <div className="text-sm font-medium text-gray-800 mb-3">
-                                    {"1) Select a frame"}
+                                    1) Select a Frame
                                 </div>
-
-                                <div className="flex gap-3">
+                                <div className="flex gap-3 flex-wrap">
                                     {frameOptions.map((f) => (
                                         <button
                                             key={f.id}
@@ -144,11 +137,8 @@ export default function Demo() {
                                                 ? "border-black shadow-lg"
                                                 : "border-gray-200 hover:shadow-sm"
                                                 }`}
-                                            aria-pressed={selectedFrame === f.id}
                                         >
-                                            {/* if the images don't exist, show a simple placeholder */}
                                             <div className="w-28 h-20 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
-                                                {/* use Image for static public images; fallback text if missing */}
                                                 <Image
                                                     src={f.src}
                                                     alt={f.label}
@@ -163,35 +153,77 @@ export default function Demo() {
                                 </div>
                             </div>
 
+                            {/* Theme */}
                             <div>
                                 <div className="text-sm font-medium text-gray-800 mb-3">
-                                    {"2) Choose styles"}
+                                    2) Choose a Theme
                                 </div>
-
                                 <div className="flex flex-wrap gap-2">
-                                    {styleOptions.map((style) => {
-                                        const active = selectedStyles.includes(style);
+                                    {themeOptions.map((theme) => {
+                                        const active = selectedTheme === theme;
                                         return (
                                             <button
-                                                key={style}
-                                                onClick={() => toggleStyle(style)}
+                                                key={theme}
+                                                onClick={() =>
+                                                    setSelectedTheme(active ? null : theme)
+                                                }
                                                 className={`text-sm px-3 py-1 rounded-full border transition-colors ${active
                                                     ? "bg-black text-white border-black"
                                                     : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
                                                     }`}
                                             >
-                                                {style}
+                                                {theme}
                                             </button>
                                         );
                                     })}
                                 </div>
                             </div>
 
+                            {/* Detail Level */}
                             <div>
                                 <div className="text-sm font-medium text-gray-800 mb-3">
-                                    {"3) Upload reference images"}
+                                    3) Choose Level of Detail ({detailLevel})
                                 </div>
+                                <input
+                                    type="range"
+                                    min="1"
+                                    max="10"
+                                    value={detailLevel}
+                                    onChange={(e) => setDetailLevel(Number(e.target.value))}
+                                    className="w-full accent-black"
+                                />
+                                <div className="flex justify-between text-xs text-gray-500">
+                                    <span>Simple</span>
+                                    <span>Detailed</span>
+                                </div>
+                            </div>
 
+                            {/* Symmetry */}
+                            <div>
+                                <div className="text-sm font-medium text-gray-800 mb-3">
+                                    4) Choose Symmetry
+                                </div>
+                                <div className="flex gap-3">
+                                    {symmetryOptions.map((s) => (
+                                        <button
+                                            key={s.id}
+                                            onClick={() => setSymmetry(s.id)}
+                                            className={`px-3 py-1 rounded-full border text-sm transition-colors ${symmetry === s.id
+                                                ? "bg-black text-white border-black"
+                                                : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                                                }`}
+                                        >
+                                            {s.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Reference images */}
+                            <div>
+                                <div className="text-sm font-medium text-gray-800 mb-3">
+                                    5) Upload Reference Images
+                                </div>
                                 <label className="flex items-center gap-3 cursor-pointer">
                                     <input
                                         onChange={onFilesChange}
@@ -203,9 +235,7 @@ export default function Demo() {
                                     <div className="px-3 py-2 bg-black text-white rounded-md text-sm">
                                         Upload Images
                                     </div>
-                                    <div className="text-sm text-gray-500">
-                                        (up to 6 images)
-                                    </div>
+                                    <div className="text-sm text-gray-500">(up to 6 images)</div>
                                 </label>
 
                                 <div className="mt-3 flex gap-3 overflow-x-auto">
@@ -217,8 +247,11 @@ export default function Demo() {
                                                 key={p}
                                                 className="w-24 h-16 rounded-md overflow-hidden border border-gray-200"
                                             >
-                                                {/* use simple img for object URL previews */}
-                                                <img src={p} alt={`preview-${idx}`} className="w-full h-full object-cover" />
+                                                <img
+                                                    src={p}
+                                                    alt={`preview-${idx}`}
+                                                    className="w-full h-full object-cover"
+                                                />
                                             </div>
                                         ))
                                     )}
@@ -226,17 +259,16 @@ export default function Demo() {
                             </div>
                         </div>
 
-                        {/* Right: Instruction & CTA */}
+                        {/* Right controls */}
                         <div className="flex flex-col justify-between">
                             <div>
                                 <div className="text-sm font-medium text-gray-800 mb-3">
-                                    {"4) Describe your vision"}
+                                    6) Describe your vision
                                 </div>
-
                                 <textarea
                                     value={instructions}
                                     onChange={(e) => setInstructions(e.target.value)}
-                                    placeholder="Be specific: colors, materials, mood, focal points, text placement, size constraints, and anything else the AI should consider..."
+                                    placeholder="Be specific: colors, materials, mood, focal points, text placement, etc."
                                     className="w-full min-h-[180px] p-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 resize-none"
                                 />
                             </div>
@@ -256,15 +288,21 @@ export default function Demo() {
                         </div>
                     </div>
 
-                    {/* small summary / preview row */}
+                    {/* Summary */}
                     <div className="mt-6 text-sm text-gray-600">
                         <strong>Summary:</strong>{" "}
-                        {selectedFrame ? `Frame: ${selectedFrame}` : "No frame selected."}{" "}
-                        {selectedStyles.length > 0 ? `• Styles: ${selectedStyles.join(", ")}` : "• No styles selected."}
-                        {files.length > 0 ? ` • ${files.length} reference image(s).` : " • No reference images."}
+                        {selectedFrame ? `Frame: ${selectedFrame}` : "No frame selected."} •{" "}
+                        {selectedTheme ? `Theme: ${selectedTheme}` : "No theme selected."} • Detail Level:{" "}
+                        {detailLevel} • Symmetry: {symmetry} •{" "}
+                        {files.length > 0
+                            ? `${files.length} reference image(s).`
+                            : "No reference images."}
                     </div>
                 </motion.div>
             </div>
+            {generatedImageUrl && (
+                <GeneratedImageDisplay imageUrl={generatedImageUrl} />
+            )}
         </section>
-    )
+    );
 }
