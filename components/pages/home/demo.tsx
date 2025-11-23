@@ -219,44 +219,7 @@ export default function Demo() {
                                 </div>
                             </div>
 
-                            {/* Reference images */}
-                            <div>
-                                <div className="text-sm font-medium text-gray-800 mb-3">
-                                    5) Upload Reference Images
-                                </div>
-                                <label className="flex items-center gap-3 cursor-pointer">
-                                    <input
-                                        onChange={onFilesChange}
-                                        type="file"
-                                        multiple
-                                        accept="image/*"
-                                        className="hidden"
-                                    />
-                                    <div className="px-3 py-2 bg-black text-white rounded-md text-sm">
-                                        Upload Images
-                                    </div>
-                                    <div className="text-sm text-gray-500">(up to 6 images)</div>
-                                </label>
 
-                                <div className="mt-3 flex gap-3 overflow-x-auto">
-                                    {previews.length === 0 ? (
-                                        <div className="text-sm text-gray-400">No images uploaded</div>
-                                    ) : (
-                                        previews.map((p, idx) => (
-                                            <div
-                                                key={p}
-                                                className="w-24 h-16 rounded-md overflow-hidden border border-gray-200"
-                                            >
-                                                <img
-                                                    src={p}
-                                                    alt={`preview-${idx}`}
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            </div>
-                                        ))
-                                    )}
-                                </div>
-                            </div>
                         </div>
 
                         {/* Right controls */}

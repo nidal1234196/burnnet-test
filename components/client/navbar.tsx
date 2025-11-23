@@ -99,7 +99,7 @@ export default function Navbar() {
                 </div>
             </div>
             {user ? (<Link href="/dashboard" className="text-sm font-semibold px-3 py-1.5 rounded-md bg-black text-white hover:bg-zinc-800 transition-colors" > Dashboard </Link>) :
-                (<Link href="/sign-in" className="text-sm font-semibold px-3 py-1.5 rounded-md bg-zinc-900 text-white hover:bg-zinc-800 transition-colors" > Sign In </Link>)}
+                (<Link href="/api/auth/signin" className="text-sm font-semibold px-3 py-1.5 rounded-md bg-zinc-900 text-white hover:bg-zinc-800 transition-colors" > Sign In </Link>)}
         </nav>
     );
 }
