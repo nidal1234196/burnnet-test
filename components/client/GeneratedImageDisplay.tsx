@@ -36,6 +36,23 @@ export default function GeneratedImageDisplay({ imageUrl }: GeneratedImageDispla
     }
   };
 
+  const handleOrder = () => {
+    const to = encodeURIComponent("your@email.com"); // ← your email here
+    const subject = encodeURIComponent("Order Custom Design");
+    const imageLink = `${window.location.origin}/api/file?path=${imageUrl}`;
+
+    const body = encodeURIComponent(
+      `I want a design like this:\n${imageLink}\n\nPlease let me know the next steps.`
+    );
+
+    // Open Gmail compose window
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`;
+
+    window.open(gmailUrl, "_blank");
+  };
+
+
+
   return (
     <div className="mt-6 flex flex-col items-center gap-4">
       <div className="w-full max-w-md border rounded-xl overflow-hidden shadow-md">
@@ -52,11 +69,19 @@ export default function GeneratedImageDisplay({ imageUrl }: GeneratedImageDispla
         >
           Download
         </button>
+
         <button
           onClick={handleShare}
           className="px-4 py-2 bg-gray-200 text-gray-800 rounded-full hover:bg-gray-300 transition"
         >
           {copied ? "Copied!" : "Share"}
+        </button>
+
+        <button
+          onClick={handleOrder}
+          className="px-4 py-2 bg-black text-white rounded-full hover:bg-zinc-800 transition"
+        >
+          Order
         </button>
       </div>
     </div>

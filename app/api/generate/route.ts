@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import { generateImageServer } from "@/AI/firework";
 import fs from 'fs/promises'
-import { combineBase64Images } from "@/lib/combineBase64Images";
-
 
 export async function POST(req: NextRequest) {
     try {
@@ -43,25 +41,21 @@ export async function POST(req: NextRequest) {
         // }
 
         const promptText = `
-Generate a black-and-white engraving pattern.
-have flower designs inside of it
-The design must strictly stay inside the provided mask.
-The outside of the mask can be white
-Learn and be inspired from the provided reference images.
+You are editing the provided input image.  
+Do NOT generate a new shape. Use the exact uploaded image as the base.
 
-Follow the specified theme: ${theme}, 
-detail level: ${detailLevel}, 
-and symmetry: ${symmetry}.
+Only generate a black-and-white heavy engraving flowers and leaf, smooth vines, ornamental design inside the outline shape and fill it
+make sure to leave the white empty circle spaces inside of the outline image empty
+make sure to leave the outside white empty spaces empty
 
-also the referance images are only for the designs you will do inside
 `;
+
         // const imagePromptCombined = await combineBase64Images(referenceImages);
 
         const generatedPath = await generateImageServer({
             prompt: promptText,
             outputFile: filePath,
-            mask: maskDataUrl,
-            image_prompt: ''
+            mask: maskDataUrl
         });
 
 

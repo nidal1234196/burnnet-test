@@ -13,13 +13,9 @@ export default function Demo() {
     const [detailLevel, setDetailLevel] = useState<number>(5);
     const [symmetry, setSymmetry] = useState<string>("none");
     const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
-
+    const [loading, setLoading] = useState(false)
     const frameOptions = [
         { id: "frame-1", label: "Classic", src: "/images/frames/frame1.png" },
-        { id: "frame-2", label: "Modern", src: "/images/frames/frame2.png" },
-        { id: "frame-3", label: "Minimal", src: "/images/frames/frame3.png" },
-        { id: "frame-4", label: "Minimal", src: "/images/frames/frame4.png" },
-        { id: "frame-5", label: "Minimal", src: "/images/frames/frame5.png" },
     ];
 
     const themeOptions = [
@@ -51,7 +47,8 @@ export default function Demo() {
         const loadingToast = toast.loading("Generating your design...");
 
         try {
-            const res = await fetch(`${server}/api/generate`, {
+            setLoading(true)
+            const res = await fetch(`/api/generate`, {
                 method: "POST",
                 body: formData,
                 cache: "no-store",
@@ -73,6 +70,8 @@ export default function Demo() {
             toast.error("Failed to generate design. Try again.", {
                 id: loadingToast,
             });
+        } finally {
+            setLoading(false)
         }
     };
 
@@ -123,19 +122,19 @@ export default function Demo() {
                                         <button
                                             key={f.id}
                                             onClick={() => setSelectedFrame(f.id)}
-                                            className={`flex flex-col items-center gap-2 p-2 rounded-xl border transition-shadow ${
-                                                selectedFrame === f.id
+                                            className={`flex flex-col items-center gap-2 p-2 rounded-xl border transition-shadow ${selectedFrame === f.id
                                                     ? "border-black shadow-lg"
                                                     : "border-gray-200 hover:shadow-sm"
-                                            }`}
+                                                }`}
                                         >
-                                            <div className="w-28 h-20 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
-                                                <Image
+                                            <div className="w-28 bg-gray-100 border border-zinc-300 rounded-lg overflow-hidden flex items-center justify-center">
+                                                <img
                                                     src={f.src}
                                                     alt={f.label}
                                                     width={112}
                                                     height={80}
                                                     className="object-cover"
+
                                                 />
                                             </div>
                                             <div className="text-xs text-gray-700">{f.label}</div>
@@ -158,11 +157,10 @@ export default function Demo() {
                                                 onClick={() =>
                                                     setSelectedTheme(active ? null : theme)
                                                 }
-                                                className={`text-sm px-3 py-1 rounded-full border transition-colors ${
-                                                    active
+                                                className={`text-sm px-3 py-1 rounded-full border transition-colors ${active
                                                         ? "bg-black text-white border-black"
                                                         : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                                                }`}
+                                                    }`}
                                             >
                                                 {theme}
                                             </button>
@@ -199,11 +197,10 @@ export default function Demo() {
                                         <button
                                             key={s.id}
                                             onClick={() => setSymmetry(s.id)}
-                                            className={`px-3 py-1 rounded-full border text-sm transition-colors ${
-                                                symmetry === s.id
+                                            className={`px-3 py-1 rounded-full border text-sm transition-colors ${symmetry === s.id
                                                     ? "bg-black text-white border-black"
                                                     : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                                            }`}
+                                                }`}
                                         >
                                             {s.label}
                                         </button>
@@ -218,6 +215,7 @@ export default function Demo() {
 
                                 <button
                                     onClick={handleGenerate}
+                                    disabled={loading}
                                     className="gap-3 bg-black text-white px-5 py-2 rounded-full font-medium hover:bg-zinc-800 transition w-[200px] flex items-center justify-center"
                                 >
                                     <h1>Generate Design</h1>

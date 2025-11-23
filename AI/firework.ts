@@ -6,7 +6,6 @@ interface GenerateImageOptions {
   prompt: string;
   outputFile: string;
   mask: string; // base64 of frame
-  image_prompt: string; // base64
 }
 
 export async function generateImageServer({
@@ -24,16 +23,15 @@ export async function generateImageServer({
     input_image: convertedMask,
     output_format: "png",
     prompt_upsampling: true,
-    safety_tolerance: 2,
-    image_prompt_strength: 0.7,
-    aspect_ratio: "16:9"
+    safety_tolerance: 3,
+    aspect_ratio: "16:9",
   };
 
 
 
   // Step 1: Submit generation request
   const response = await fetch(
-    "https://api.fireworks.ai/inference/v1/workflows/accounts/fireworks/models/flux-kontext-max",
+    "https://api.fireworks.ai/inference/v1/workflows/accounts/fireworks/models/flux-kontext-pro",
     {
       method: "POST",
       headers: {
