@@ -1,10 +1,12 @@
 import { fireWork_KEY } from "@/config";
+import { convertMaskTo16x9 } from "@/lib/convertMaskTo16x9";
 import fs from "fs";
 
 interface GenerateImageOptions {
   prompt: string;
   outputFile: string;
-  mask?: string; // base64 of frame
+  mask: string; // base64 of frame
+  image_prompt: string; // base64
 }
 
 export async function generateImageServer({
@@ -14,20 +16,24 @@ export async function generateImageServer({
 }: GenerateImageOptions) {
   const API_KEY = fireWork_KEY;
   if (!API_KEY) throw new Error("Fireworks API key not set");
-
+  
+  const convertedMask = await convertMaskTo16x9(mask);
+  
   const body = {
     prompt: prompt,
-    input_image: mask, // your frame/mask in base64
+    input_image: convertedMask,
     output_format: "png",
     prompt_upsampling: true,
     safety_tolerance: 2,
+    image_prompt_strength: 0.7,
+    aspect_ratio: "16:9"
   };
 
 
 
   // Step 1: Submit generation request
   const response = await fetch(
-    "https://api.fireworks.ai/inference/v1/workflows/accounts/fireworks/models/flux-kontext-pro",
+    "https://api.fireworks.ai/inference/v1/workflows/accounts/fireworks/models/flux-kontext-max",
     {
       method: "POST",
       headers: {
