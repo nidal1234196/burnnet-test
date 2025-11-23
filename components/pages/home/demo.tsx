@@ -1,35 +1,18 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { server } from "@/config";
 import GeneratedImageDisplay from "@/components/client/GeneratedImageDisplay";
+import { toast } from "sonner";
 
 export default function Demo() {
     const [selectedFrame, setSelectedFrame] = useState<string | null>(null);
-    const [selectedTheme, setSelectedTheme] = useState<string | null>(null);
+    const [selectedTheme, setSelectedTheme] = useState<string | null>("frame-1");
     const [detailLevel, setDetailLevel] = useState<number>(5);
     const [symmetry, setSymmetry] = useState<string>("none");
-    const [files, setFiles] = useState<File[]>([]);
-    const [previews, setPreviews] = useState<string[]>([]);
-    const [instructions, setInstructions] = useState("");
     const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
-
-    useEffect(() => {
-        const urls = files.map((f) => URL.createObjectURL(f));
-        setPreviews(urls);
-        return () => urls.forEach((u) => URL.revokeObjectURL(u));
-    }, [files]);
-
-    const onFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const selected = e.target.files;
-        if (!selected) return;
-        setFiles(Array.from(selected).slice(0, 6));
-    };
-
-
-
 
     const frameOptions = [
         { id: "frame-1", label: "Classic", src: "/images/frames/frame1.png" },
@@ -40,12 +23,10 @@ export default function Demo() {
     ];
 
     const themeOptions = [
-        "Nature",
-        "Futuristic",
-        "Minimalist",
-        "Fantasy",
-        "Abstract",
-        "Metallic",
+        "Classic",
+        "Tarot Occult",
+        "Simple Lines",
+        "Art Nouveau",
     ];
 
     const symmetryOptions = [
@@ -55,33 +36,43 @@ export default function Demo() {
     ];
 
     const handleGenerate = async () => {
-        const formData = new FormData();
+        if (!selectedFrame) {
+            return toast.error("Please select a frame first.");
+        }
 
+        const formData = new FormData();
         const getFrame = frameOptions.find((i) => i.id === selectedFrame);
 
         formData.append("frame", getFrame?.src || "");
         formData.append("theme", selectedTheme || "");
         formData.append("detailLevel", String(detailLevel));
-        formData.append("symmetry", symmetry || "");
-        formData.append("instructions", instructions || "");
+        formData.append("symmetry", symmetry);
 
-        // Append files (assuming files is an array of File objects)
-        files.forEach((file, index) => {
-            formData.append("files", file); // name "files" can repeat for multiple files
-        });
+        const loadingToast = toast.loading("Generating your design...");
 
-        const res = await fetch(`${server}/api/generate`, {
-            method: "POST",
-            body: formData,
-            cache: "no-store",
-        });
+        try {
+            const res = await fetch(`${server}/api/generate`, {
+                method: "POST",
+                body: formData,
+                cache: "no-store",
+            });
 
-        if (res.ok) {
+            if (!res.ok) {
+                throw new Error("Generation failed");
+            }
+
             const result = await res.json();
-            setGeneratedImageUrl(result.path)
-            console.log("✅ Uploaded successfully!");
-        } else {
-            console.error("❌ Upload failed!");
+            setGeneratedImageUrl(result.path);
+
+            toast.success("Design generated successfully!", {
+                id: loadingToast,
+            });
+        } catch (error: any) {
+            console.error(error);
+
+            toast.error("Failed to generate design. Try again.", {
+                id: loadingToast,
+            });
         }
     };
 
@@ -107,12 +98,11 @@ export default function Demo() {
                         className="text-gray-600 max-w-2xl mx-auto mt-2"
                     >
                         A simple four-step process — choose a plate, choose a theme, choose level of
-                        detail, choose symmetry, upload references, and describe your vision. Our AI
-                        handles the rest.
+                        detail, choose symmetry. Our AI handles the rest.
                     </motion.p>
                 </div>
 
-                {/* Interactive Demo Panel */}
+                {/* Interactive Panel */}
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -133,10 +123,11 @@ export default function Demo() {
                                         <button
                                             key={f.id}
                                             onClick={() => setSelectedFrame(f.id)}
-                                            className={`flex flex-col items-center gap-2 p-2 rounded-xl border transition-shadow ${selectedFrame === f.id
-                                                ? "border-black shadow-lg"
-                                                : "border-gray-200 hover:shadow-sm"
-                                                }`}
+                                            className={`flex flex-col items-center gap-2 p-2 rounded-xl border transition-shadow ${
+                                                selectedFrame === f.id
+                                                    ? "border-black shadow-lg"
+                                                    : "border-gray-200 hover:shadow-sm"
+                                            }`}
                                         >
                                             <div className="w-28 h-20 bg-gray-100 rounded-lg overflow-hidden flex items-center justify-center">
                                                 <Image
@@ -167,10 +158,11 @@ export default function Demo() {
                                                 onClick={() =>
                                                     setSelectedTheme(active ? null : theme)
                                                 }
-                                                className={`text-sm px-3 py-1 rounded-full border transition-colors ${active
-                                                    ? "bg-black text-white border-black"
-                                                    : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                                                    }`}
+                                                className={`text-sm px-3 py-1 rounded-full border transition-colors ${
+                                                    active
+                                                        ? "bg-black text-white border-black"
+                                                        : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                                                }`}
                                             >
                                                 {theme}
                                             </button>
@@ -178,8 +170,11 @@ export default function Demo() {
                                     })}
                                 </div>
                             </div>
+                        </div>
 
-                            {/* Detail Level */}
+                        {/* Right controls */}
+                        <div className="flex flex-col justify-between">
+                            {/* Detail */}
                             <div>
                                 <div className="text-sm font-medium text-gray-800 mb-3">
                                     3) Choose Level of Detail ({detailLevel})
@@ -192,10 +187,6 @@ export default function Demo() {
                                     onChange={(e) => setDetailLevel(Number(e.target.value))}
                                     className="w-full accent-black"
                                 />
-                                <div className="flex justify-between text-xs text-gray-500">
-                                    <span>Simple</span>
-                                    <span>Detailed</span>
-                                </div>
                             </div>
 
                             {/* Symmetry */}
@@ -208,32 +199,16 @@ export default function Demo() {
                                         <button
                                             key={s.id}
                                             onClick={() => setSymmetry(s.id)}
-                                            className={`px-3 py-1 rounded-full border text-sm transition-colors ${symmetry === s.id
-                                                ? "bg-black text-white border-black"
-                                                : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
-                                                }`}
+                                            className={`px-3 py-1 rounded-full border text-sm transition-colors ${
+                                                symmetry === s.id
+                                                    ? "bg-black text-white border-black"
+                                                    : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+                                            }`}
                                         >
                                             {s.label}
                                         </button>
                                     ))}
                                 </div>
-                            </div>
-
-
-                        </div>
-
-                        {/* Right controls */}
-                        <div className="flex flex-col justify-between">
-                            <div>
-                                <div className="text-sm font-medium text-gray-800 mb-3">
-                                    6) Describe your vision
-                                </div>
-                                <textarea
-                                    value={instructions}
-                                    onChange={(e) => setInstructions(e.target.value)}
-                                    placeholder="Be specific: colors, materials, mood, focal points, text placement, etc."
-                                    className="w-full min-h-[180px] p-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 resize-none"
-                                />
                             </div>
 
                             <div className="mt-6 flex items-center justify-between gap-4">
@@ -256,13 +231,11 @@ export default function Demo() {
                         <strong>Summary:</strong>{" "}
                         {selectedFrame ? `Frame: ${selectedFrame}` : "No frame selected."} •{" "}
                         {selectedTheme ? `Theme: ${selectedTheme}` : "No theme selected."} • Detail Level:{" "}
-                        {detailLevel} • Symmetry: {symmetry} •{" "}
-                        {files.length > 0
-                            ? `${files.length} reference image(s).`
-                            : "No reference images."}
+                        {detailLevel} • Symmetry: {symmetry}
                     </div>
                 </motion.div>
             </div>
+
             {generatedImageUrl && (
                 <GeneratedImageDisplay imageUrl={generatedImageUrl} />
             )}

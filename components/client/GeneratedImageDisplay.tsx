@@ -11,7 +11,7 @@ export default function GeneratedImageDisplay({ imageUrl }: GeneratedImageDispla
 
   const handleDownload = () => {
     const link = document.createElement("a");
-    link.href = imageUrl;
+    link.href = imageUrl.replace(/\\/g, "/").replace(/^public\//, "/");
     link.download = "generated-image.png";
     document.body.appendChild(link);
     link.click();
